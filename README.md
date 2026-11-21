@@ -4,7 +4,36 @@ Sellers list items, buyers bid, and the highest bid at closing time wins.
 
 Course project — *Rapid Development of Java Applications Using Programming Frameworks*, 2026/27.
 
-## Current state: Milestone M1
+## Current state: Milestone M2
+
+| M2 item | Status | Where |
+|---|---|---|
+| Persistence layer: JPA entities for the whole domain | Done | `src/main/java/com/auction/domain` |
+| Spring Data repositories | Done | `src/main/java/com/auction/repository` |
+| Migrations | Done | `V1__create_domain_schema.sql`, `V2__seed_categories.sql` |
+| Seed data (users, auctions, lots, bids, proxy bid, moderation case) | Done | `V3__seed_demo_data.sql` |
+| Hibernate checks entities against the Flyway schema | Done | `ddl-auto: validate` in `application.yml` |
+| Parent–child CRUD on the screens (Auction → Lot) | Done | <http://localhost:8080/auctions> |
+
+Screens: auction list (with empty state), auction detail with its lots, auction create/edit form,
+lot create/edit form, delete for both with confirmation. Forms use form objects (`AuctionForm`,
+`LotForm`), Bean Validation with messages from `messages.properties`, POST-redirect-GET and
+flash messages.
+
+Until Spring Security is added (M3), new auctions are assigned to the demo seller `seller1`.
+
+### Demo users
+
+All demo users have the password `password` (login comes in M3).
+
+| Username | Role |
+|---|---|
+| admin | ADMIN |
+| moderator | MODERATOR |
+| seller1, seller2 | SELLER |
+| bidder1, bidder2 | BIDDER |
+
+## Milestone M1
 
 | M1 item | Status | Where |
 |---|---|---|
@@ -31,36 +60,36 @@ Planned: Spring Security 7, springdoc-openapi, Spring AI, Testcontainers, Quartz
 Requirements: JDK 25, Docker Desktop.
 
 ```bash
-# 1. Start PostgreSQL
+# 1. Start PostgreSQL (runs on localhost:5434)
 docker compose up -d
 
 # 2. Start the application (or run AuctionApplication in IntelliJ IDEA)
 mvn spring-boot:run
 ```
 
-Open <http://localhost:8080> — the page shows the PostgreSQL version, the number of applied
-Flyway migrations and the seeded categories. Health check: <http://localhost:8080/actuator/health>.
+Open <http://localhost:8080/auctions> for the auction screens.
+<http://localhost:8080> shows the system status (PostgreSQL version, applied Flyway migrations,
+seeded categories). Health check: <http://localhost:8080/actuator/health>.
 
-Run everything in Docker (database + application):
-
-```bash
-docker compose --profile app up --build
-```
+Flyway applies the migrations and the demo data automatically on startup.
 
 ## Project structure
 
-```
 src/main/java/com/auction
-├── web/          controllers (Thymeleaf + later REST)
-├── service/      business logic
-└── repository/   database access
+├── domain/       JPA entities and enums
+├── repository/   Spring Data repositories
+├── service/      business logic and transactions
+└── web/          controllers
+    └── form/     form objects with Bean Validation
 src/main/resources
-├── db/migration/ Flyway SQL migrations
-└── templates/    Thymeleaf pages
+├── db/migration/ Flyway SQL migrations (schema + seed data)
+├── static/       CSS and JavaScript
+├── templates/    Thymeleaf pages (auctions, lots, error, fragments)
+└── messages.properties   texts and validation messages
+src/test/java     unit tests (JUnit + Mockito)
 docs/
 ├── adr/          architecture decision records
 └── domain-model.md
-```
 
 ## Advanced requirements (planned)
 
@@ -71,5 +100,8 @@ docs/
 
 ## Limitations / next steps
 
-M1 contains only the skeleton and the schema. Next: JPA entities, Spring Security with roles,
-CRUD screens for Auction → Lot, REST API.
+- No login yet: new auctions are assigned to the demo seller `seller1`.
+- Texts are in English only; Croatian translation comes with i18n.
+
+Next: Spring Security with roles and login (M3), REST API with ProblemDetail, bidding with the
+concurrency rule, anti-sniping and proxy bidding, AI description draft and screening.
