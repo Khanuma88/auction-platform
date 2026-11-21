@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{auctions.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="page-head">
+        <h1 th:text="#{auctions.title}">Auctions</h1>
+        <a th:href="@{/auctions/new}" class="btn btn-primary" th:text="#{auctions.new}">New auction</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(auctions)}" class="empty">
+        <p th:text="#{auctions.empty}">There are no auctions yet.</p>
+        <a th:href="@{/auctions/new}" class="btn btn-primary" th:text="#{auctions.new}">New auction</a>
+    </div>
+
+    <table th:unless="${#lists.isEmpty(auctions)}" class="table">
+        <thead>
+        <tr>
+            <th th:text="#{auction.title}">Title</th>
+            <th th:text="#{auction.seller}">Seller</th>
+            <th th:text="#{auction.status}">Status</th>
+            <th th:text="#{auction.startsAt}">Starts</th>
+            <th th:text="#{auction.endsAt}">Ends</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${auctions}">
+            <td><a th:href="@{/auctions/{id}(id=${a.id})}" th:text="${a.title}">Title</a></td>
+            <td th:text="${a.seller.displayName}">Seller</td>
+            <td><span class="chip" th:classappend="'chip-' + ${#strings.toLowerCase(a.status)}"
+                      th:text="#{${'status.' + a.status}}">OPEN</span></td>
+            <td th:text="${@fmt.dateTime(a.startsAt)}">01.01.2026 10:00</td>
+            <td th:text="${@fmt.dateTime(a.endsAt)}">08.01.2026 10:00</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

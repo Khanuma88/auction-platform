@@ -23,6 +23,7 @@
     <tr><td>Database</td><td th:text="${status.databaseVersion}">PostgreSQL</td></tr>
     <tr><td>Flyway migrations applied</td><td th:text="${status.appliedMigrations}">0</td></tr>
     <tr><td>Seeded categories</td><td th:text="${status.categoryCount}">0</td></tr>
+    <tr><td>Auctions</td><td><a href="/auctions">/auctions</a></td></tr>
     <tr><td>Health endpoint</td><td><a href="/actuator/health">/actuator/health</a></td></tr>
 </table>
 </body>

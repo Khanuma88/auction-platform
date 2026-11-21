@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Auction Platform'">Auction Platform</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="header" class="topbar">
+    <a th:href="@{/auctions}" class="brand">Auction Platform</a>
+    <nav>
+        <a th:href="@{/auctions}" th:text="#{nav.auctions}">Auctions</a>
+        <a th:href="@{/}" th:text="#{nav.status}">System status</a>
+    </nav>
+</header>
+
+<div th:fragment="flash">
+    <div th:if="${flashSuccess}" class="flash flash-success" role="status"
+         th:text="#{${flashSuccess}}">Saved.</div>
+</div>
+
+</body>
+</html>

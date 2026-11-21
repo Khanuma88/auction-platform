@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${auctionId == null ? #messages.msg('auctions.new') : #messages.msg('auctions.edit')})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container narrow">
+
+    <p><a th:href="${auctionId == null} ? @{/auctions} : @{/auctions/{id}(id=${auctionId})}"
+          th:text="#{common.back}">Back</a></p>
+
+    <h1 th:text="${auctionId == null} ? #{auctions.new} : #{auctions.edit}">New auction</h1>
+
+    <div th:if="${#fields.hasErrors('${auctionForm.*}')}" class="flash flash-error" role="alert"
+         th:text="#{form.hasErrors}">Please correct the errors below.</div>
+
+    <form th:object="${auctionForm}" method="post"
+          th:action="${auctionId == null} ? @{/auctions} : @{/auctions/{id}(id=${auctionId})}" novalidate>
+
+        <div class="field">
+            <label for="title" th:text="#{auction.title}">Title</label>
+            <input id="title" type="text" th:field="*{title}" th:errorclass="invalid">
+            <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</p>
+        </div>
+
+        <div class="field">
+            <label for="description" th:text="#{auction.description}">Description</label>
+            <textarea id="description" rows="4" th:field="*{description}" th:errorclass="invalid"></textarea>
+            <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</p>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label for="startsAt" th:text="#{auction.startsAt}">Starts</label>
+                <input id="startsAt" type="datetime-local" th:field="*{startsAt}" th:errorclass="invalid">
+                <p class="error" th:if="${#fields.hasErrors('startsAt')}" th:errors="*{startsAt}">Error</p>
+            </div>
+            <div class="field">
+                <label for="endsAt" th:text="#{auction.endsAt}">Ends</label>
+                <input id="endsAt" type="datetime-local" th:field="*{endsAt}" th:errorclass="invalid">
+                <p class="error" th:if="${#fields.hasErrors('endsAt')}" th:errors="*{endsAt}">Error</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label for="antiSnipeWindowSec" th:text="#{auction.antiSnipeWindowSec}">Anti-sniping window (s)</label>
+                <input id="antiSnipeWindowSec" type="number" min="0" max="3600" th:field="*{antiSnipeWindowSec}" th:errorclass="invalid">
+                <p class="error" th:if="${#fields.hasErrors('antiSnipeWindowSec')}" th:errors="*{antiSnipeWindowSec}">Error</p>
+            </div>
+            <div class="field">
+                <label for="extensionSec" th:text="#{auction.extensionSec}">Extension (s)</label>
+                <input id="extensionSec" type="number" min="0" max="3600" th:field="*{extensionSec}" th:errorclass="invalid">
+                <p class="error" th:if="${#fields.hasErrors('extensionSec')}" th:errors="*{extensionSec}">Error</p>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" th:text="#{common.save}">Save</button>
+            <a th:href="${auctionId == null} ? @{/auctions} : @{/auctions/{id}(id=${auctionId})}"
+               class="btn" th:text="#{common.cancel}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

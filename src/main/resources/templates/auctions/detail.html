@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${auction.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container">
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <p><a th:href="@{/auctions}" th:text="#{common.back}">Back</a></p>
+
+    <div class="page-head">
+        <h1 th:text="${auction.title}">Auction</h1>
+        <div class="actions">
+            <a th:href="@{/auctions/{id}/edit(id=${auction.id})}" class="btn" th:text="#{common.edit}">Edit</a>
+            <form th:action="@{/auctions/{id}/delete(id=${auction.id})}" method="post" class="inline"
+                  th:data-confirm="#{auction.delete.confirm}">
+                <button type="submit" class="btn btn-danger" th:text="#{common.delete}">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <dl class="details">
+        <dt th:text="#{auction.status}">Status</dt>
+        <dd><span class="chip" th:classappend="'chip-' + ${#strings.toLowerCase(auction.status)}"
+                  th:text="#{${'status.' + auction.status}}">OPEN</span></dd>
+        <dt th:text="#{auction.seller}">Seller</dt>
+        <dd th:text="${auction.seller.displayName}">Seller</dd>
+        <dt th:text="#{auction.startsAt}">Starts</dt>
+        <dd th:text="${@fmt.dateTime(auction.startsAt)}">-</dd>
+        <dt th:text="#{auction.endsAt}">Ends</dt>
+        <dd th:text="${@fmt.dateTime(auction.endsAt)}">-</dd>
+        <dt th:text="#{auction.antiSniping}">Anti-sniping</dt>
+        <dd th:text="#{auction.antiSniping.value(${auction.antiSnipeWindowSec}, ${auction.extensionSec})}">-</dd>
+        <dt th:text="#{auction.description}">Description</dt>
+        <dd th:text="${auction.description} ?: '—'">-</dd>
+    </dl>
+
+    <div class="page-head">
+        <h2 th:text="#{lots.title}">Lots</h2>
+        <a th:href="@{/auctions/{id}/lots/new(id=${auction.id})}" class="btn btn-primary" th:text="#{lots.new}">Add lot</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(auction.lots)}" class="empty">
+        <p th:text="#{lots.empty}">This auction has no lots yet.</p>
+    </div>
+
+    <table th:unless="${#lists.isEmpty(auction.lots)}" class="table">
+        <thead>
+        <tr>
+            <th th:text="#{lot.title}">Title</th>
+            <th th:text="#{lot.category}">Category</th>
+            <th th:text="#{lot.status}">Status</th>
+            <th class="num" th:text="#{lot.startingPrice}">Starting price</th>
+            <th class="num" th:text="#{lot.currentPrice}">Current price</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="lot : ${auction.lots}">
+            <td th:text="${lot.title}">Lot</td>
+            <td th:text="${lot.category.name}">Category</td>
+            <td><span class="chip" th:classappend="'chip-' + ${#strings.toLowerCase(lot.status)}"
+                      th:text="#{${'status.' + lot.status}}">APPROVED</span></td>
+            <td class="num" th:text="${#numbers.formatDecimal(lot.startingPrice, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</td>
+            <td class="num" th:text="${lot.currentPrice != null} ? ${#numbers.formatDecimal(lot.currentPrice, 1, 'POINT', 2, 'COMMA')} + ' €' : '—'">—</td>
+            <td class="actions">
+                <a th:href="@{/lots/{id}/edit(id=${lot.id})}" class="btn btn-small" th:text="#{common.edit}">Edit</a>
+                <form th:action="@{/lots/{id}/delete(id=${lot.id})}" method="post" class="inline"
+                      th:data-confirm="#{lot.delete.confirm}">
+                    <button type="submit" class="btn btn-small btn-danger" th:text="#{common.delete}">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
