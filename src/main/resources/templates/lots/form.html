@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${lotId == null ? #messages.msg('lots.new') : #messages.msg('lots.edit')})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container narrow">
+
+    <p><a th:href="@{/auctions/{id}(id=${auction.id})}" th:text="'← ' + ${auction.title}">Auction</a></p>
+
+    <h1 th:text="${lotId == null} ? #{lots.new} : #{lots.edit}">Add lot</h1>
+
+    <div th:if="${#fields.hasErrors('${lotForm.*}')}" class="flash flash-error" role="alert"
+         th:text="#{form.hasErrors}">Please correct the errors below.</div>
+
+    <form th:object="${lotForm}" method="post"
+          th:action="${lotId == null} ? @{/auctions/{id}/lots(id=${auction.id})} : @{/lots/{id}(id=${lotId})}" novalidate>
+
+        <div class="field">
+            <label for="title" th:text="#{lot.title}">Title</label>
+            <input id="title" type="text" th:field="*{title}" th:errorclass="invalid">
+            <p class="error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</p>
+        </div>
+
+        <div class="field">
+            <label for="categoryId" th:text="#{lot.category}">Category</label>
+            <select id="categoryId" th:field="*{categoryId}" th:errorclass="invalid">
+                <option value="" th:text="#{lot.category.choose}">Choose a category</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Electronics</option>
+            </select>
+            <p class="error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">Error</p>
+        </div>
+
+        <div class="field">
+            <label for="sellerNotes" th:text="#{lot.sellerNotes}">Seller notes</label>
+            <textarea id="sellerNotes" rows="3" th:field="*{sellerNotes}" th:errorclass="invalid"></textarea>
+            <p class="hint" th:text="#{lot.sellerNotes.hint}">Short notes; the AI will draft a description from them.</p>
+            <p class="error" th:if="${#fields.hasErrors('sellerNotes')}" th:errors="*{sellerNotes}">Error</p>
+        </div>
+
+        <div class="field">
+            <label for="description" th:text="#{lot.description}">Description</label>
+            <textarea id="description" rows="5" th:field="*{description}" th:errorclass="invalid"></textarea>
+            <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</p>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label for="startingPrice" th:text="#{lot.startingPrice}">Starting price (€)</label>
+                <input id="startingPrice" type="number" step="0.01" min="0.01" th:field="*{startingPrice}" th:errorclass="invalid">
+                <p class="error" th:if="${#fields.hasErrors('startingPrice')}" th:errors="*{startingPrice}">Error</p>
+            </div>
+            <div class="field">
+                <label for="minIncrement" th:text="#{lot.minIncrement}">Minimum increment (€)</label>
+                <input id="minIncrement" type="number" step="0.01" min="0.01" th:field="*{minIncrement}" th:errorclass="invalid">
+                <p class="error" th:if="${#fields.hasErrors('minIncrement')}" th:errors="*{minIncrement}">Error</p>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" th:text="#{common.save}">Save</button>
+            <a th:href="@{/auctions/{id}(id=${auction.id})}" class="btn" th:text="#{common.cancel}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
