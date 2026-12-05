@@ -73,6 +73,13 @@ seeded categories). Health check: <http://localhost:8080/actuator/health>.
 
 Flyway applies the migrations and the demo data automatically on startup.
 
+
+Run everything in Docker (database + application):
+
+```bash
+docker compose --profile app up --build
+```
+
 ## Project structure
 
 src/main/java/com/auction
